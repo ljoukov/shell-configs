@@ -1,6 +1,14 @@
-# Linux Shell Prompt Configuration (Git‑Aware PS1)
+# Linux Shell Prompt Configuration
 
-This documents the Bash prompt changes we made, why they were needed, and provides copy‑pastable snippets. The prompt shows Git branch and status with reliable coloring and proper cursor/line wrapping.
+This repo currently captures the bash prompt used on machine `us1` and the reusable snippet for applying it to a new machine.
+
+Current prompt shape:
+
+```text
+us1@ [03:34] ~ $
+```
+
+The prompt is git-aware, with reliable coloring and proper cursor/line wrapping.
 
 ## What Changed
 
@@ -21,7 +29,23 @@ This documents the Bash prompt changes we made, why they were needed, and provid
 - The Git logic distinguishes between staged vs. unstaged changes and upstream sync state, which is a common and useful convention.
 - Using `\$(...)` inside `PS1` defers command substitution until prompt render time (so Git state changes are reflected immediately).
 
-## Bash Snippets (add to `~/.bashrc`)
+## Recommended Install On A New Machine
+
+Clone this repo and source the reusable prompt snippet from `~/.bashrc`:
+
+```bash
+[ -f "$HOME/shell-configs/bash/prompt.sh" ] && . "$HOME/shell-configs/bash/prompt.sh"
+```
+
+Then apply the change:
+
+```bash
+source ~/.bashrc
+```
+
+The reusable implementation lives in `bash/prompt.sh`. Machine-specific notes for the current source machine live in `machines/us1/bash-prompt.md`.
+
+## Prompt Snippet
 
 ```bash
 # Git prompt helpers for Bash
@@ -78,17 +102,12 @@ git_prompt_reset() { printf '\033[0m'; }
 
 # Base colors for the rest of the prompt (wrap non-printing sequences!)
 GRAY="\[\033[0;90m\]"
+PALE_BLUE="\[\033[38;5;117m\]"
 CYAN="\[\033[0;36m\]"
 RESET="\[\033[0m\]"
 
-# Prompt: time, cwd, then git segment. Evaluate git helpers at each prompt render.
-export PS1="${GRAY}[\A]${RESET} ${CYAN}\w${RESET}\[\$(git_prompt_color)\]\$(git_prompt_text)\[\$(git_prompt_reset)\] \$ "
-```
-
-After editing `~/.bashrc`, apply changes with:
-
-```bash
-source ~/.bashrc
+# Prompt: machine prefix, time, cwd, then git segment.
+export PS1="${PALE_BLUE}us1@${RESET} ${GRAY}[\A]${RESET} ${CYAN}\w${RESET}\[\$(git_prompt_color)\]\$(git_prompt_text)\[\$(git_prompt_reset)\] \$ "
 ```
 
 ## Quick Validation
@@ -115,4 +134,3 @@ git fetch; git status -sb
 - We removed any zsh prompt changes and left `~/.zshrc` minimal, as requested.
 - Performance: all checks are local (`git diff`, `git rev-list` with existing upstream). No network calls are triggered by the prompt.
 - Extendable: we can add arrows like `↑n`/`↓m` next to the branch, or stash count, following the same structure.
-
